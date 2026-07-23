@@ -1,39 +1,33 @@
 # Folio
 
-**Claude in your folder.**
+Folio is a finished prototype of a folder-native desktop workspace built on
+Eclipse Theia. It packaged a usable macOS application in which Claude could
+read and edit the same ordinary files as the person using it.
 
-## What is this?
+This repository is archived as a working record, not an active product. There
+is no current roadmap, release channel, or support promise. The useful result
+is the implementation itself: a reproducible Theia desktop build, integrated
+terminal and Claude extension, selected-folder startup, and macOS packaging and
+signing machinery.
 
-A workspace where you and Claude collaborate on files together. Built for knowledge workers—if you work with documents, notes, PDFs, and research, this is for you.
+## Verify the retained artifact
 
-## Getting Started
+The supported toolchain is Node 22 and Yarn 1.22.22.
 
-Download the latest Apple Silicon macOS release. Windows and Linux are not release targets yet.
+```sh
+yarn install --frozen-lockfile
+yarn test
+yarn build
+```
 
-Open Folio, point it at a folder, start chatting with Claude.
+For the preserved macOS packaging path, run `yarn package:mac`. Signing and
+notarization require the corresponding Apple credentials and are not necessary
+to inspect or build the prototype locally.
 
-## How it works
+## Status
 
-- **Claude Code extension** provides the AI integration
-- **Chat with Claude** in the sidebar
-- **Claude can read and edit** files in your folder
-- **Files are how you collaborate**—everything stays visible and in your control
+Development ended in July 2026. Keep fixes narrowly scoped to preserving a
+reproducible historical artifact; do not infer an active Folio initiative from
+the presence of this repository.
 
-## Why Folio?
-
-The folder is your shared workspace. Files are edge objects that let you and Claude work together—synchronously in chat, or asynchronously through the file system.
-
-No hidden state. No proprietary formats. Just you, Claude, and your files.
-
-For the full vision and philosophy, see [PHILOSOPHY.md](PHILOSOPHY.md).
-
-## For Developers
-
-Built on [Eclipse Theia](https://theia-ide.org/). See [CONTRIBUTING.md](CONTRIBUTING.md) for development setup.
-
-The reproducible desktop build and the separate signing/notarization gates are documented in
-[docs/RELEASING.md](docs/RELEASING.md).
-
-## License
-
-MIT
+License: MIT.
