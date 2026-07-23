@@ -7,12 +7,12 @@
   "author": "deepfates",
   "main": "lib/backend/electron-main.js",
   "scripts": {
-    "bundle": "yarn run rebuild && yarn run download:plugins && theia build --mode development && node ../scripts/copy-spawn-helper.js",
-    "bundle:prod": "yarn run rebuild && yarn run download:plugins && theia build --mode production && node ../scripts/copy-spawn-helper.js",
+    "bundle": "yarn run rebuild && yarn run sync:plugins && theia build --mode development && node ../scripts/copy-spawn-helper.js",
+    "bundle:prod": "yarn run rebuild && yarn run sync:plugins && theia build --mode production && node ../scripts/copy-spawn-helper.js",
     "rebuild": "theia rebuild:electron --cacheRoot ..",
     "start": "theia start --plugins=local-dir:plugins",
-    "watch": "yarn run rebuild && yarn run download:plugins && theia build --watch --mode development",
-    "download:plugins": "theia download:plugins && ../scripts/patch-extensions.sh",
+    "watch": "yarn run rebuild && yarn run sync:plugins && theia build --watch --mode development",
+    "sync:plugins": "node ../scripts/sync-plugins.mjs && ../scripts/patch-extensions.sh",
     "package": "yarn bundle && electron-builder --mac --dir",
     "package:dmg": "yarn bundle:prod && electron-builder --mac dmg",
     "package:dist": "yarn bundle:prod && electron-builder --mac",
@@ -121,22 +121,22 @@
       }
     ],
     "directories": {
-      "buildResources": "electron-app/resources"
+      "buildResources": "resources"
     },
     "mac": {
       "category": "public.app-category.developer-tools",
-      "icon": "electron-app/resources/icon.icns",
+      "icon": "icon.icns",
       "hardenedRuntime": true,
       "gatekeeperAssess": false,
       "entitlements": "entitlements.mac.plist",
       "entitlementsInherit": "entitlements.mac.plist",
-      "notarize": {
-        "teamId": "${env.APPLE_TEAM_ID}"
-      },
       "target": [
         "dmg",
         "zip"
       ]
+    },
+    "dmg": {
+      "sign": true
     },
     "win": {
       "target": [

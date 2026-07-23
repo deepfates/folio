@@ -4,14 +4,20 @@ Thanks for your interest in contributing! Folio is built on Eclipse Theia, so un
 
 ## Prerequisites
 
-- **Node.js** ≥ 18
-- **Yarn** 1.x
+- Apple Silicon Mac for the current desktop release target
+- Node.js 22.14.0 (the exact version in `.nvmrc`)
+- Yarn 1.22.22
 
 ## Development Setup
 
 ```bash
-# Install dependencies
-yarn
+# Select and verify the supported toolchain
+nvm install
+nvm use
+yarn check:toolchain
+
+# Install exactly the locked JavaScript dependencies
+yarn install --frozen-lockfile
 
 # Build everything
 yarn build:electron
@@ -38,7 +44,7 @@ After making changes, restart the app to see them.
 
 ```text
 folio/
-├── folio/              # Main Folio extension
+├── folio-layout/       # Main Folio extension
 ├── electron-app/       # Electron app configuration
 ├── browser-app/        # Browser-based version (optional)
 └── package.json        # Workspace root
@@ -46,7 +52,7 @@ folio/
 
 **Key directories:**
 
-- [folio/src/browser/](folio/src/browser/) - Frontend extension code (UI, contributions)
+- [folio-layout/src/browser/](folio-layout/src/browser/) - Frontend extension code (UI, contributions)
 - [electron-app/package.json](electron-app/package.json) - Theia module selection and app config
 
 ## Understanding Theia
@@ -75,10 +81,12 @@ For more details, see [Theia's documentation](https://theia-ide.org/docs/).
 # Run tests
 yarn test
 
-# Run tests for a specific package
-cd folio
-yarn test
+# Verify/download checksum-locked editor extensions
+yarn plugins:sync
 ```
+
+`yarn test` succeeds when there are currently no Jest files; packaging verification is
+performed by the release script. See [docs/RELEASING.md](docs/RELEASING.md).
 
 ## Resetting State
 

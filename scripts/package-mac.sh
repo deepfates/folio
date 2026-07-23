@@ -1,47 +1,73 @@
 #!/bin/bash
 
-# scripts/package-mac.sh
-# Helper script to package Folio as a signed and notarized DMG.
+set -euo pipefail
 
-set -e
+ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+MODE="${1:-unsigned}"
 
-# Colors for output
-RED='\033[0;31m'
-GREEN='\033[0;32m'
-BLUE='\033[0;34m'
-NC='\033[0m' # No Color
+case "$MODE" in
+  unsigned|signed|notarize) ;;
+  *) echo "Usage: $0 [unsigned|signed|notarize]" >&2; exit 2 ;;
+esac
 
-echo -e "${BLUE}Folio DMG Packaging Tool${NC}"
-echo "--------------------------"
+cd "$ROOT"
+node scripts/check-toolchain.mjs
+version="$(node -p "require('./electron-app/package.json').version")"
 
-# Source .env.local if it exists
-if [ -f ".env.local" ]; then
-    echo -e "${GREEN}Loading credentials from .env.local${NC}"
-    source .env.local
+if [ "$(uname -s)" != "Darwin" ] || [ "$(uname -m)" != "arm64" ]; then
+  echo "Folio's current release target requires Apple Silicon macOS." >&2
+  exit 1
 fi
 
-# Check if environment variables are set, otherwise prompt (without exporting sensitive data permanently)
-if [ -z "$APPLE_ID" ]; then
-    read -p "Enter your Apple ID: " APPLE_ID
-    export APPLE_ID
+if [ "$MODE" != "unsigned" ] && ! security find-identity -v -p codesigning | grep -q 'Developer ID Application'; then
+  echo "No valid Developer ID Application identity is available in this keychain." >&2
+  exit 1
 fi
 
-if [ -z "$APPLE_APP_SPECIFIC_PASSWORD" ]; then
-    read -sp "Enter your Apple App-Specific Password: " APPLE_APP_SPECIFIC_PASSWORD
-    echo
-    export APPLE_APP_SPECIFIC_PASSWORD
+if [ "$MODE" = "notarize" ]; then
+  missing=()
+  for name in APPLE_ID APPLE_APP_SPECIFIC_PASSWORD APPLE_TEAM_ID; do
+    [ -n "${!name:-}" ] || missing+=("$name")
+  done
+  if [ "${#missing[@]}" -ne 0 ]; then
+    echo "Notarization requires: ${missing[*]}" >&2
+    exit 1
+  fi
 fi
 
-if [ -z "$APPLE_TEAM_ID" ]; then
-    read -p "Enter your Apple Team ID: " APPLE_TEAM_ID
-    export APPLE_TEAM_ID
+echo "Building Folio $version for macOS arm64 ($MODE)..."
+yarn --cwd electron-app bundle:prod
+
+builder=(../node_modules/.bin/electron-builder --mac dmg --arm64)
+case "$MODE" in
+  unsigned)
+    export CSC_IDENTITY_AUTO_DISCOVERY=false
+    builder+=(--config.mac.notarize=false)
+    ;;
+  signed)
+    export CSC_IDENTITY_AUTO_DISCOVERY=true
+    builder+=(--config.mac.notarize=false)
+    ;;
+  notarize)
+    export CSC_IDENTITY_AUTO_DISCOVERY=true
+    builder+=("--config.mac.notarize.teamId=$APPLE_TEAM_ID")
+    ;;
+esac
+
+(cd electron-app && "${builder[@]}")
+
+app="$ROOT/electron-app/dist/mac-arm64/Folio.app"
+dmg="$ROOT/electron-app/dist/Folio-$version-arm64.dmg"
+node scripts/verify-macos-artifact.mjs "$app" "$MODE"
+if [ "$MODE" != "unsigned" ]; then
+  codesign --verify --verbose=2 "$dmg"
+fi
+shasum -a 256 "$dmg"
+
+if [ "$MODE" = "notarize" ]; then
+  xcrun stapler validate "$app"
+  xcrun stapler validate "$dmg"
+  spctl --assess --type execute --verbose=2 "$app"
 fi
 
-echo -e "${GREEN}Credentials set for this session.${NC}"
-echo -e "${BLUE}Starting production build and packaging...${NC}"
-
-# Run the package script from the root
-npm --prefix electron-app run package:dmg
-
-echo -e "${GREEN}Packaging complete!${NC}"
-echo -e "Check ${BLUE}electron-app/dist${NC} for the generated DMG."
+echo "Artifact: $dmg"

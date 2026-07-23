@@ -7,7 +7,7 @@ set -e
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 PROJECT_ROOT="$(dirname "$SCRIPT_DIR")"
 SVG_SOURCE="$PROJECT_ROOT/logomark.svg"
-OUTPUT_DIR="$PROJECT_ROOT/electron-app/electron-app/resources"
+OUTPUT_DIR="$PROJECT_ROOT/electron-app/resources"
 ICONSET_DIR="$OUTPUT_DIR/icon.iconset"
 
 echo "🎨 Generating icons from $SVG_SOURCE"

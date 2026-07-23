@@ -6,4 +6,7 @@ lib
 !*-app/package.json
 !*-app/entitlements.mac.plist
 !*-app/Dockerfile
+!electron-app/resources/
+!electron-app/resources/icon.icns
+!electron-app/resources/icon.png
 .env.local

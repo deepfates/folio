@@ -8,7 +8,7 @@ A workspace where you and Claude collaborate on files together. Built for knowle
 
 ## Getting Started
 
-Download the latest release for macOS/Windows/Linux (coming soon).
+Download the latest Apple Silicon macOS release. Windows and Linux are not release targets yet.
 
 Open Folio, point it at a folder, start chatting with Claude.
 
@@ -30,6 +30,9 @@ For the full vision and philosophy, see [PHILOSOPHY.md](PHILOSOPHY.md).
 ## For Developers
 
 Built on [Eclipse Theia](https://theia-ide.org/). See [CONTRIBUTING.md](CONTRIBUTING.md) for development setup.
+
+The reproducible desktop build and the separate signing/notarization gates are documented in
+[docs/RELEASING.md](docs/RELEASING.md).
 
 ## License
 

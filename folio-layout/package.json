@@ -31,7 +31,7 @@
     "build": "tsc && npm run copy-styles",
     "copy-styles": "cp -r src/browser/style lib/browser/",
     "watch": "tsc -w",
-    "test": "jest --config configs/jest.config.ts"
+    "test": "jest --config configs/jest.config.ts --passWithNoTests"
   },
   "theiaExtensions": [
     {

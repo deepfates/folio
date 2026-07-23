@@ -1,10 +1,13 @@
 {
   "private": true,
+  "packageManager": "yarn@1.22.22",
   "engines": {
-    "node": ">=18",
-    "npm": ">=8"
+    "node": ">=22 <23",
+    "yarn": "1.22.22"
   },
   "scripts": {
+    "preinstall": "node scripts/check-toolchain.mjs",
+    "check:toolchain": "node scripts/check-toolchain.mjs",
     "build": "yarn build:electron",
     "build:electron": "npm --prefix electron-app run bundle",
     "build:browser": "npm --prefix browser-app run bundle",
@@ -13,7 +16,11 @@
     "start:electron": "npm --prefix electron-app start",
     "start:browser": "npm --prefix browser-app start",
     "watch:electron": "lerna run --parallel watch --ignore browser-app",
-    "test": "cd folio-layout && npm test"
+    "test": "cd folio-layout && npm test",
+    "plugins:sync": "node scripts/sync-plugins.mjs",
+    "package:mac": "scripts/package-mac.sh unsigned",
+    "package:mac:signed": "scripts/package-mac.sh signed",
+    "package:mac:notarized": "scripts/package-mac.sh notarize"
   },
   "devDependencies": {
     "lerna": "2.4.0"
