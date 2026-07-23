@@ -7,9 +7,11 @@
   "scripts": {
     "build": "yarn build:electron",
     "build:electron": "npm --prefix electron-app run bundle",
+    "build:browser": "npm --prefix browser-app run bundle",
     "prepare": "lerna run prepare",
     "postinstall": "theia check:theia-version",
     "start:electron": "npm --prefix electron-app start",
+    "start:browser": "npm --prefix browser-app start",
     "watch:electron": "lerna run --parallel watch --ignore browser-app",
     "test": "cd folio-layout && npm test"
   },
