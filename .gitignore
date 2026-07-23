@@ -5,4 +5,5 @@ lib
 *-app/*
 !*-app/package.json
 !*-app/entitlements.mac.plist
+!*-app/Dockerfile
 .env.local

@@ -1,0 +1,30 @@
+# Folio Browser - Fly.io Configuration
+# Deploy with: fly deploy
+
+app = "folio-browser"
+primary_region = "sjc"
+
+[build]
+  dockerfile = "browser-app/Dockerfile"
+
+[env]
+  NODE_ENV = "production"
+  # Disable webview subdomain isolation (Fly.io .fly.dev doesn't support wildcards)
+  # This allows webviews to work without *.webview.folio-browser.fly.dev DNS
+  THEIA_WEBVIEW_EXTERNAL_ENDPOINT = "{{hostname}}"
+
+[http_service]
+  internal_port = 3000
+  force_https = true
+  auto_stop_machines = "suspend"
+  auto_start_machines = true
+  min_machines_running = 0
+
+[[mounts]]
+  source = "folio_workspace"
+  destination = "/workspace"
+
+[[vm]]
+  memory = "1gb"
+  cpu_kind = "shared"
+  cpus = 1
